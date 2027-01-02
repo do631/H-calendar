@@ -266,21 +266,27 @@
       position: fixed;
       pointer-events: none;
       z-index: 50;
-      background: rgba(24, 24, 27, 0.92);
+      background: rgba(24, 24, 27, 0.94);
       color: #ffffff;
-      padding: 6px 10px;
-      border-radius: 8px;
+      padding: 7px 11px;
+      border-radius: 9px;
       font-size: 12.5px;
-      line-height: 1.35;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+      line-height: 1.4;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
       opacity: 0;
-      transform: translate(-50%, -125%);
+      transform: translate(-50%, -120%);
       transition: opacity 0.1s ease;
-      white-space: nowrap;
+      max-width: 260px;
     }
 
     .day-tooltip.visible {
       opacity: 1;
+    }
+
+    .day-tooltip .tt-top {
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
     }
 
     .day-tooltip .tt-mood {
@@ -299,6 +305,25 @@
       border-radius: 50%;
       display: inline-block;
       border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+
+    .day-tooltip .tt-note {
+      margin-top: 4px;
+      padding-top: 4px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f4f4f5;
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .day-note-dot {
+      pointer-events: none;
+      display: none;
+    }
+
+    .day-node.has-note .day-note-dot {
+      display: block;
     }
 
     /* Bottom Color Brush Dock — All buttons visible on one screen without horizontal scrolling */
@@ -371,16 +396,16 @@
       }
     }
 
-    /* Responsive Grid: all 9 buttons (8 colors + eraser) always visible together on one screen */
+    /* Responsive Grid: all 10 buttons (8 colors + note + eraser) always visible together on one screen */
     .swatches-row {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 6px;
     }
 
-    @media (min-width: 780px) {
+    @media (min-width: 840px) {
       .swatches-row {
-        grid-template-columns: repeat(9, minmax(0, 1fr));
+        grid-template-columns: repeat(10, minmax(0, 1fr));
       }
     }
 
@@ -444,6 +469,65 @@
         #e5e7eb 7px
       );
       border-color: #9ca3af;
+    }
+
+    .swatch-note .swatch-circle {
+      background: #f3f4f6;
+      border-color: #6b7280;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      line-height: 1;
+      color: #374151;
+    }
+
+    .note-day-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      background: #f3f4f6;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .note-day-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.18);
+      background: #ffffff;
+    }
+
+    .note-input {
+      width: 100%;
+      min-height: 88px;
+      font: inherit;
+      font-size: 14px;
+      line-height: 1.5;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      resize: vertical;
+      color: var(--ink);
+      background: #ffffff;
+    }
+
+    .note-input:focus {
+      outline: 2px solid var(--accent);
+    }
+
+    .note-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
     }
 
     /* Modals */
@@ -633,6 +717,7 @@
 
         <button id="btn-undo" class="btn btn-icon" type="button" title="ย้อนกลับ (Ctrl+Z)" aria-label="ย้อนกลับ" disabled>↶</button>
         <button id="btn-redo" class="btn btn-icon" type="button" title="ทำซ้ำ (Ctrl+Y)" aria-label="ทำซ้ำ" disabled>↷</button>
+        <button id="btn-export-png" class="btn" type="button" title="บันทึกโปสเตอร์ปฏิทินที่แต้มสีแล้วเป็นไฟล์รูปภาพ PNG">บันทึกภาพ PNG</button>
         <button id="btn-data" class="btn" type="button" title="สำรองหรือนำเข้าข้อมูล JSON สำหรับใช้ข้ามอุปกรณ์">สำรองข้อมูล</button>
         <button id="btn-clear" class="btn" type="button" title="ล้างสีทั้งหมด">ล้างทั้งหมด</button>
       </div>
@@ -664,7 +749,7 @@
       </div>
     </main>
 
-    <!-- Bottom Color Brush Dock (All 8 colors + eraser visible together on one screen) -->
+    <!-- Bottom Color Brush Dock (All 8 colors + note + eraser visible together on one screen) -->
     <section id="palette-dock" class="palette-dock" aria-label="ถาดสีความสุข">
       <div class="dock-header">
         <div class="active-brush-info">
@@ -672,7 +757,7 @@
           <span id="active-brush-name" class="active-brush-label">สีส้ม</span>
           <span id="active-brush-desc" class="active-brush-desc">— วันที่สนุก สดใส มีชีวิตชีวา เบิกบาน</span>
         </div>
-        <span class="dock-hint">คลิกหรือลากผ่านวงกลมวันที่เพื่อระบายสี • เลื่อนลูกกลิ้งเพื่อซูม</span>
+        <span class="dock-hint">คลิกหรือลากเพื่อระบายสี • ดับเบิลคลิกหรือใช้โหมด "จดบันทึก" เพื่อเขียนข้อความ</span>
       </div>
       <div id="swatches-row" class="swatches-row" role="radiogroup" aria-label="เลือกสีพู่กัน"></div>
     </section>
@@ -680,6 +765,32 @@
 
   <!-- Day Hover Tooltip -->
   <div id="day-tooltip" class="day-tooltip" role="status" aria-live="polite"></div>
+
+  <!-- Daily Short Note Modal -->
+  <div id="modal-note" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-note-title">
+    <div class="modal-card" style="max-width: 440px;">
+      <div class="modal-header">
+        <h2 id="modal-note-title" class="modal-title">จดบันทึกข้อความสั้นๆ ประจำวัน</h2>
+        <button id="btn-close-note" class="btn btn-icon" type="button" aria-label="ปิด">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="note-day-badge">
+          <span id="note-day-dot" class="note-day-dot"></span>
+          <span id="note-day-label">1 มกราคม</span>
+        </div>
+        <textarea id="note-input" class="note-input" maxlength="200" placeholder="เขียนความทรงจำหรือเรื่องราวดีๆ สั้นๆ ของวันนี้..."></textarea>
+        <div class="note-meta-row">
+          <span>แสดงจุดเล็กๆ ในวงกลมวันที่เมื่อมีบันทึก</span>
+          <span id="note-char-count">0 / 200</span>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-delete-note" class="btn" type="button" style="color:#dc2626;margin-right:auto;">ลบบันทึกวันนี้</button>
+        <button id="btn-cancel-note" class="btn" type="button">ยกเลิก</button>
+        <button id="btn-save-note" class="btn btn-primary" type="button">บันทึกข้อความ</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Backup / Restore Modal -->
   <div id="modal-data" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-data-title">
@@ -822,8 +933,10 @@
       ];
 
       // App State
-      let activeBrush = 'orange'; // mood id or 'eraser'
+      let activeBrush = 'orange'; // mood id, 'note', or 'eraser'
       let dayColors = {}; // { "M-D": moodId }
+      let dayNotes = {};  // { "M-D": string }
+      let editingNoteKey = null;
       let undoStack = [];
       let redoStack = [];
 
@@ -873,7 +986,16 @@
               }
               dayColors = cleaned;
             }
-            if (parsed.brush && (MOOD_BY_ID[parsed.brush] || parsed.brush === 'eraser')) {
+            if (parsed.notes && typeof parsed.notes === 'object') {
+              const cleanedNotes = {};
+              for (const k of Object.keys(parsed.notes)) {
+                if (typeof parsed.notes[k] === 'string' && parsed.notes[k].trim()) {
+                  cleanedNotes[k] = parsed.notes[k].trim().slice(0, 200);
+                }
+              }
+              dayNotes = cleanedNotes;
+            }
+            if (parsed.brush && (MOOD_BY_ID[parsed.brush] || parsed.brush === 'eraser' || parsed.brush === 'note')) {
               activeBrush = parsed.brush;
             }
           }
@@ -886,15 +1008,23 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             brush: activeBrush,
-            days: dayColors
+            days: dayColors,
+            notes: dayNotes
           }));
         } catch (err) {
           // Ignore storage errors in restricted sandboxes
         }
       }
 
-      function pushUndoSnapshot(prevDays) {
-        undoStack.push(prevDays);
+      function cloneStateSnapshot() {
+        return {
+          days: Object.assign({}, dayColors),
+          notes: Object.assign({}, dayNotes)
+        };
+      }
+
+      function pushUndoSnapshot(prevSnap) {
+        undoStack.push(prevSnap);
         if (undoStack.length > 60) undoStack.shift();
         redoStack = [];
         updateUndoRedoButtons();
@@ -948,6 +1078,27 @@
           swatchesRow.appendChild(btn);
         });
 
+        // Short Note tool button
+        const noteBtn = document.createElement('button');
+        noteBtn.type = 'button';
+        noteBtn.className = 'swatch-btn swatch-note';
+        noteBtn.dataset.brush = 'note';
+        noteBtn.setAttribute('role', 'radio');
+        noteBtn.setAttribute('aria-checked', activeBrush === 'note' ? 'true' : 'false');
+        noteBtn.title = 'จดบันทึกข้อความสั้นๆ ประจำวัน (ปุ่มลัด N หรือดับเบิลคลิกที่วงกลมวันที่)';
+
+        const nCircle = document.createElement('span');
+        nCircle.className = 'swatch-circle';
+        nCircle.textContent = '✎';
+        const nLabel = document.createElement('span');
+        nLabel.className = 'swatch-label';
+        nLabel.textContent = 'จดบันทึก';
+
+        noteBtn.appendChild(nCircle);
+        noteBtn.appendChild(nLabel);
+        noteBtn.addEventListener('click', () => setActiveBrush('note'));
+        swatchesRow.appendChild(noteBtn);
+
         // Eraser button
         const eraserBtn = document.createElement('button');
         eraserBtn.type = 'button';
@@ -989,6 +1140,10 @@
           activeSwatchDot.style.background = 'repeating-linear-gradient(-45deg,#fff,#fff 3px,#d1d5db 3px,#d1d5db 6px)';
           activeBrushName.textContent = 'ยางลบ';
           activeBrushDesc.textContent = '— คลิกหรือลากผ่านวันที่เพื่อลบสีออก';
+        } else if (activeBrush === 'note') {
+          activeSwatchDot.style.background = '#6b7280';
+          activeBrushName.textContent = 'จดบันทึก';
+          activeBrushDesc.textContent = '— คลิกเลือกวงกลมวันที่เพื่อเขียนหรือแก้ไขข้อความสั้นๆ ประจำวัน';
         } else {
           const m = MOOD_BY_ID[activeBrush];
           if (m) {
@@ -1148,6 +1303,15 @@
           glyph.setAttribute('pointer-events', 'none');
           g.appendChild(glyph);
 
+          // Subtle note indicator dot inside lower part of bubble when day has a note
+          const noteDot = document.createElementNS(SVG_NS, 'circle');
+          noteDot.setAttribute('class', 'day-note-dot');
+          noteDot.setAttribute('cx', String(cx));
+          noteDot.setAttribute('cy', (cy + Math.max(8, r * 0.54)).toFixed(2));
+          noteDot.setAttribute('r', '1.9');
+          noteDot.setAttribute('fill', defaultStroke);
+          g.appendChild(noteDot);
+
           frag.appendChild(g);
 
           dayElements[key] = {
@@ -1155,6 +1319,7 @@
             outer,
             inner,
             glyph,
+            noteDot,
             meta: { month, day, cx, cy, r, defaultStroke, lw }
           };
         }
@@ -1166,7 +1331,10 @@
         const entry = dayElements[key];
         if (!entry) return;
         const moodId = dayColors[key];
-        const { outer, inner, glyph, meta } = entry;
+        const hasNote = Boolean(dayNotes[key] && dayNotes[key].trim());
+        const { g, outer, inner, glyph, noteDot, meta } = entry;
+
+        g.classList.toggle('has-note', hasNote);
 
         if (!moodId || !MOOD_BY_ID[moodId]) {
           outer.setAttribute('fill', '#ffffff');
@@ -1175,6 +1343,7 @@
             inner.setAttribute('stroke', meta.defaultStroke);
           }
           glyph.setAttribute('fill', meta.defaultStroke);
+          noteDot.setAttribute('fill', '#009464');
         } else {
           const mood = MOOD_BY_ID[moodId];
           outer.setAttribute('fill', mood.color);
@@ -1184,6 +1353,7 @@
             inner.setAttribute('stroke', mood.textDark ? 'rgba(35,31,32,0.45)' : 'rgba(255,255,255,0.65)');
           }
           glyph.setAttribute('fill', fg);
+          noteDot.setAttribute('fill', fg);
         }
       }
 
@@ -1253,6 +1423,14 @@
         return true;
       }
 
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
       function updateTooltipForDay(key, clientX, clientY) {
         const entry = dayElements[key];
         if (!entry) {
@@ -1261,15 +1439,50 @@
         }
         const { month, day } = entry.meta;
         const moodId = dayColors[key];
-        let html = `<strong>${day} ${MONTH_NAMES_TH[month]}</strong>`;
+        const noteText = dayNotes[key] || '';
+        let html = `<div class="tt-top"><strong>${day} ${MONTH_NAMES_TH[month]}</strong>`;
         if (moodId && MOOD_BY_ID[moodId]) {
           const m = MOOD_BY_ID[moodId];
           html += `<span class="tt-mood"><span class="tt-dot" style="background:${m.color}"></span>${m.name}</span>`;
+        }
+        html += `</div>`;
+        if (noteText) {
+          html += `<div class="tt-note">${escapeHtml(noteText)}</div>`;
         }
         tooltipEl.innerHTML = html;
         tooltipEl.style.left = `${clientX}px`;
         tooltipEl.style.top = `${clientY - 10}px`;
         tooltipEl.classList.add('visible');
+      }
+
+      function openNoteModal(key) {
+        const entry = dayElements[key];
+        if (!entry) return;
+        editingNoteKey = key;
+        const { month, day } = entry.meta;
+        const moodId = dayColors[key];
+        const noteDayDot = document.getElementById('note-day-dot');
+        const noteDayLabel = document.getElementById('note-day-label');
+        const noteInput = document.getElementById('note-input');
+        const noteCharCount = document.getElementById('note-char-count');
+        const btnDeleteNote = document.getElementById('btn-delete-note');
+
+        if (moodId && MOOD_BY_ID[moodId]) {
+          noteDayDot.style.background = MOOD_BY_ID[moodId].color;
+          noteDayLabel.textContent = `${day} ${MONTH_NAMES_TH[month]} (${MOOD_BY_ID[moodId].name})`;
+        } else {
+          noteDayDot.style.background = '#ffffff';
+          noteDayLabel.textContent = `${day} ${MONTH_NAMES_TH[month]}`;
+        }
+
+        const currentNote = dayNotes[key] || '';
+        noteInput.value = currentNote;
+        noteCharCount.textContent = `${currentNote.length} / 200`;
+        btnDeleteNote.style.display = currentNote ? 'inline-flex' : 'none';
+
+        tooltipEl.classList.remove('visible');
+        document.getElementById('modal-note').classList.add('open');
+        setTimeout(() => noteInput.focus(), 30);
       }
 
       function setupCanvasInteractions() {
@@ -1285,6 +1498,16 @@
 
         daysLayer.addEventListener('pointerleave', () => {
           tooltipEl.classList.remove('visible');
+        });
+
+        // Double-click any day bubble to open its short note modal regardless of active brush
+        daysLayer.addEventListener('dblclick', (e) => {
+          const dayNode = e.target.closest('.day-node');
+          if (dayNode && dayNode.dataset.key) {
+            e.preventDefault();
+            e.stopPropagation();
+            openNoteModal(dayNode.dataset.key);
+          }
         });
 
         viewportEl.addEventListener('pointerdown', (e) => {
@@ -1313,8 +1536,15 @@
           if (dayNode && dayNode.dataset.key && !e.spaceKey) {
             e.preventDefault();
             const key = dayNode.dataset.key;
+
+            // In "จดบันทึก" (note) mode, clicking a day opens its note editor cleanly
+            if (activeBrush === 'note') {
+              openNoteModal(key);
+              return;
+            }
+
             isPainting = true;
-            paintSnapshot = Object.assign({}, dayColors);
+            paintSnapshot = cloneStateSnapshot();
             paintChanged = false;
 
             if (activeBrush === 'eraser') {
@@ -1457,15 +1687,17 @@
           const { cx, cy } = entry.meta;
           fitSvgRect(cx - 210, cy - 210, 420, 420);
 
-          if (activeBrush !== 'eraser' && MOOD_BY_ID[activeBrush]) {
+          if (activeBrush !== 'eraser' && activeBrush !== 'note' && MOOD_BY_ID[activeBrush]) {
             if (dayColors[key] !== activeBrush) {
-              const prev = Object.assign({}, dayColors);
+              const prev = cloneStateSnapshot();
               dayColors[key] = activeBrush;
               applyDayVisual(key);
               refreshStatisticsBars();
               pushUndoSnapshot(prev);
               safeSaveState();
             }
+          } else if (activeBrush === 'note') {
+            openNoteModal(key);
           }
 
           entry.g.classList.remove('is-today-pulse');
@@ -1517,8 +1749,10 @@
         // Undo / Redo
         function performUndo() {
           if (undoStack.length === 0) return;
-          redoStack.push(Object.assign({}, dayColors));
-          dayColors = undoStack.pop();
+          redoStack.push(cloneStateSnapshot());
+          const prev = undoStack.pop();
+          dayColors = prev.days || {};
+          dayNotes = prev.notes || {};
           refreshAllDaysAndStats();
           updateUndoRedoButtons();
           safeSaveState();
@@ -1526,8 +1760,10 @@
 
         function performRedo() {
           if (redoStack.length === 0) return;
-          undoStack.push(Object.assign({}, dayColors));
-          dayColors = redoStack.pop();
+          undoStack.push(cloneStateSnapshot());
+          const next = redoStack.pop();
+          dayColors = next.days || {};
+          dayNotes = next.notes || {};
           refreshAllDaysAndStats();
           updateUndoRedoButtons();
           safeSaveState();
@@ -1536,7 +1772,71 @@
         btnUndo.addEventListener('click', performUndo);
         btnRedo.addEventListener('click', performRedo);
 
-        // Keyboard shortcuts (1..8 for colors, 0/E for eraser, Ctrl+Z / Ctrl+Y)
+        // Export colored poster SVG to high-resolution PNG image
+        const btnExportPng = document.getElementById('btn-export-png');
+        btnExportPng.addEventListener('click', () => {
+          const origLabel = btnExportPng.textContent;
+          btnExportPng.disabled = true;
+          btnExportPng.textContent = 'กำลังสร้างภาพ...';
+
+          try {
+            const svgEl = document.getElementById('poster-svg');
+            const cloned = svgEl.cloneNode(true);
+            cloned.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+            cloned.setAttribute('width', String(POSTER_W));
+            cloned.setAttribute('height', String(POSTER_H));
+
+            // Inline minimal CSS needed for note dots so exported image matches poster
+            const styleEl = document.createElementNS(SVG_NS, 'style');
+            styleEl.textContent = '.day-note-dot{display:none}.day-node.has-note .day-note-dot{display:block}';
+            cloned.insertBefore(styleEl, cloned.firstChild);
+
+            const svgString = new XMLSerializer().serializeToString(cloned);
+            const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(svgBlob);
+
+            const img = new Image();
+            img.onload = () => {
+              const exportScale = 1.5;
+              const canvas = document.createElement('canvas');
+              canvas.width = Math.round(POSTER_W * exportScale);
+              canvas.height = Math.round(POSTER_H * exportScale);
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              URL.revokeObjectURL(url);
+
+              canvas.toBlob((blob) => {
+                if (blob) {
+                  const dlUrl = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  const todayStr = new Date().toISOString().slice(0, 10);
+                  a.href = dlUrl;
+                  a.download = `happiness-calendar-${todayStr}.png`;
+                  document.body.appendChild(a);
+                  a.click();
+                  document.body.removeChild(a);
+                  setTimeout(() => URL.revokeObjectURL(dlUrl), 1500);
+                }
+                btnExportPng.disabled = false;
+                btnExportPng.textContent = origLabel;
+              }, 'image/png');
+            };
+            img.onerror = () => {
+              URL.revokeObjectURL(url);
+              btnExportPng.disabled = false;
+              btnExportPng.textContent = origLabel;
+            };
+            img.src = url;
+          } catch (err) {
+            console.error(err);
+            btnExportPng.disabled = false;
+            btnExportPng.textContent = origLabel;
+          }
+        });
+
+        // Keyboard shortcuts (1..8 for colors, N for note, 0/E for eraser, Ctrl+Z / Ctrl+Y)
         window.addEventListener('keydown', (e) => {
           if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) {
             return;
@@ -1555,9 +1855,59 @@
           if (e.key >= '1' && e.key <= '8') {
             const idx = parseInt(e.key, 10) - 1;
             if (MOODS[idx]) setActiveBrush(MOODS[idx].id);
+          } else if (e.key.toLowerCase() === 'n') {
+            setActiveBrush('note');
           } else if (e.key === '0' || e.key.toLowerCase() === 'e') {
             setActiveBrush('eraser');
           }
+        });
+
+        // Short Note Modal handlers
+        const modalNote = document.getElementById('modal-note');
+        const noteInput = document.getElementById('note-input');
+        const noteCharCount = document.getElementById('note-char-count');
+
+        function closeNoteModal() {
+          modalNote.classList.remove('open');
+          editingNoteKey = null;
+        }
+
+        noteInput.addEventListener('input', () => {
+          noteCharCount.textContent = `${noteInput.value.length} / 200`;
+        });
+
+        document.getElementById('btn-close-note').addEventListener('click', closeNoteModal);
+        document.getElementById('btn-cancel-note').addEventListener('click', closeNoteModal);
+        modalNote.addEventListener('click', (e) => {
+          if (e.target === modalNote) closeNoteModal();
+        });
+
+        document.getElementById('btn-save-note').addEventListener('click', () => {
+          if (!editingNoteKey) return;
+          const trimmed = noteInput.value.trim().slice(0, 200);
+          const prevNote = dayNotes[editingNoteKey] || '';
+          if (trimmed !== prevNote) {
+            pushUndoSnapshot(cloneStateSnapshot());
+            if (trimmed) {
+              dayNotes[editingNoteKey] = trimmed;
+            } else {
+              delete dayNotes[editingNoteKey];
+            }
+            applyDayVisual(editingNoteKey);
+            safeSaveState();
+          }
+          closeNoteModal();
+        });
+
+        document.getElementById('btn-delete-note').addEventListener('click', () => {
+          if (!editingNoteKey) return;
+          if (dayNotes[editingNoteKey]) {
+            pushUndoSnapshot(cloneStateSnapshot());
+            delete dayNotes[editingNoteKey];
+            applyDayVisual(editingNoteKey);
+            safeSaveState();
+          }
+          closeNoteModal();
         });
 
         // Backup / Restore JSON Modal
@@ -1570,7 +1920,8 @@
           dataError.textContent = '';
           btnCopyJson.textContent = 'คัดลอกโค้ดข้อมูล';
           dataTextarea.value = JSON.stringify({
-            days: dayColors
+            days: dayColors,
+            notes: dayNotes
           }, null, 2);
           modalData.classList.add('open');
         });
@@ -1606,8 +1957,17 @@
                 nextDays[k] = parsed.days[k];
               }
             }
-            pushUndoSnapshot(Object.assign({}, dayColors));
+            const nextNotes = {};
+            if (parsed.notes && typeof parsed.notes === 'object') {
+              for (const k of Object.keys(parsed.notes)) {
+                if (dayElements[k] && typeof parsed.notes[k] === 'string' && parsed.notes[k].trim()) {
+                  nextNotes[k] = parsed.notes[k].trim().slice(0, 200);
+                }
+              }
+            }
+            pushUndoSnapshot(cloneStateSnapshot());
             dayColors = nextDays;
+            dayNotes = nextNotes;
             refreshAllDaysAndStats();
             safeSaveState();
             modalData.classList.remove('open');
@@ -1631,9 +1991,10 @@
         });
 
         document.getElementById('btn-confirm-clear').addEventListener('click', () => {
-          if (Object.keys(dayColors).length > 0) {
-            pushUndoSnapshot(Object.assign({}, dayColors));
+          if (Object.keys(dayColors).length > 0 || Object.keys(dayNotes).length > 0) {
+            pushUndoSnapshot(cloneStateSnapshot());
             dayColors = {};
+            dayNotes = {};
             refreshAllDaysAndStats();
             safeSaveState();
           }
